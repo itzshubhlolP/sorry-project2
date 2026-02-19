@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>I'm Sorry</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Quicksand',sans-serif;
+}
+
+body{
+height:100vh;
+overflow:hidden;
+background:radial-gradient(circle at top,#2a0033,#14001a 70%);
+color:white;
+display:flex;
+justify-content:center;
+align-items:center;
+cursor:none;
+transition:0.3s;
+}
+
+/* Custom Circle Cursor */
+.cursor{
+position:fixed;
+width:18px;
+height:18px;
+border:2px solid #ff4da6;
+border-radius:50%;
+pointer-events:none;
+transform:translate(-50%,-50%);
+transition:transform 0.08s ease;
+z-index:9999;
+}
+
+/* Click Wave Effect */
+.wave{
+animation:waveEffect 0.4s ease;
+}
+
+@keyframes waveEffect{
+0%{transform:scale(1) rotate(0deg);}
+25%{transform:scale(1.02) rotate(0.3deg);}
+50%{transform:scale(0.98) rotate(-0.3deg);}
+75%{transform:scale(1.02) rotate(0.3deg);}
+100%{transform:scale(1) rotate(0deg);}
+}
+
+/* Stars */
+body::before{
+content:"";
+position:absolute;
+width:200%;
+height:200%;
+background:url("https://www.transparenttextures.com/patterns/stardust.png");
+opacity:0.15;
+animation:moveStars 80s linear infinite;
+}
+
+@keyframes moveStars{
+from{transform:translate(0,0);}
+to{transform:translate(-400px,-400px);}
+}
+
+/* Falling Elements */
+.fall{
+position:absolute;
+top:-20px;
+animation:fall linear forwards;
+pointer-events:none;
+}
+
+@keyframes fall{
+to{
+transform:translateY(110vh);
+opacity:0;
+}
+}
+
+/* PASSWORD */
+#passwordScreen{
+position:absolute;
+width:100%;
+height:100%;
+backdrop-filter:blur(8px);
+background:rgba(0,0,0,0.5);
+display:flex;
+justify-content:center;
+align-items:center;
+padding:20px;
+}
+
+.glass{
+background:rgba(255,255,255,0.08);
+padding:40px;
+border-radius:20px;
+backdrop-filter:blur(20px);
+box-shadow:0 0 40px rgba(255,0,150,0.3);
+text-align:center;
+width:100%;
+max-width:350px;
+}
+
+input{
+padding:12px 18px;
+border-radius:25px;
+border:none;
+margin-top:15px;
+background:rgba(255,255,255,0.2);
+color:white;
+outline:none;
+width:100%;
+}
+
+button{
+padding:12px 25px;
+border:none;
+border-radius:30px;
+cursor:pointer;
+margin-top:15px;
+background:linear-gradient(45deg,#ff0066,#ff4da6);
+color:white;
+transition:0.3s;
+}
+
+button:hover{
+transform:scale(1.05);
+}
+
+.shake{
+animation:shake 0.4s;
+}
+
+@keyframes shake{
+0%{transform:translateX(0);}
+25%{transform:translateX(-5px);}
+50%{transform:translateX(5px);}
+75%{transform:translateX(-5px);}
+100%{transform:translateX(0);}
+}
+
+/* MAIN */
+#mainContent{
+display:none;
+flex-direction:column;
+align-items:center;
+gap:20px;
+z-index:2;
+padding:20px;
+width:100%;
+max-width:500px;
+}
+
+#messageBox{
+min-height:80px;
+display:flex;
+justify-content:center;
+align-items:center;
+text-align:center;
+padding:25px;
+width:100%;
+}
+
+#secretBtn{
+position:absolute;
+bottom:10px;
+right:10px;
+width:8px;
+height:8px;
+background:rgba(255,255,255,0.2);
+border-radius:50%;
+cursor:pointer;
+}
+
+/* SECRET */
+#secretPage{
+display:none;
+position:absolute;
+width:100%;
+height:100%;
+background:linear-gradient(135deg,#000428,#004e92);
+justify-content:center;
+align-items:center;
+flex-direction:column;
+color:white;
+text-align:center;
+padding:20px;
+}
+
+/* Mobile */
+@media(max-width:480px){
+.glass{
+padding:30px 20px;
+}
+button{
+width:100%;
+}
+}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+
+<div id="passwordScreen">
+<div class="glass" id="passwordBox">
+<h2>Enter Password</h2>
+<input type="password" id="passwordInput" placeholder="Password">
+<button onclick="checkPassword()">Unlock</button>
+</div>
+</div>
+
+<div id="mainContent">
+<div class="glass" id="messageBox">
+<span id="typingText"></span>
+</div>
+<button onclick="showMessage()">Click</button>
+</div>
+
+<div id="secretBtn" onclick="openSecret()"></div>
+
+<div id="secretPage">
+<h1>You stayed.</h1>
+<p>That means something.</p>
+<button onclick="closeSecret()">Go Back</button>
+</div>
+
+<script>
+const password="iloveyoukuku";
+
+const messages=[
+"Please forgive me once again.",
+"I will not do that again."
+];
+
+let usedIndexes=[];
+let clickCount=0;
+let typingInterval=null;
+
+/* Password */
+function checkPassword(){
+const input=document.getElementById("passwordInput").value;
+const box=document.getElementById("passwordBox");
+
+if(input===password){
+document.getElementById("passwordScreen").style.display="none";
+document.getElementById("mainContent").style.display="flex";
+}
+else{
+box.classList.add("shake");
+setTimeout(()=>box.classList.remove("shake"),400);
+}
+}
+
+/* Messages */
+function showMessage(){
+clickCount++;
+
+if(clickCount===10){
+typeText("I truly mean it this time.");
+return;
+}
+
+if(usedIndexes.length===messages.length){
+usedIndexes=[];
+}
+
+let randomIndex;
+do{
+randomIndex=Math.floor(Math.random()*messages.length);
+}while(usedIndexes.includes(randomIndex));
+
+usedIndexes.push(randomIndex);
+typeText(messages[randomIndex]);
+}
+
+function typeText(text){
+const element=document.getElementById("typingText");
+
+if(typingInterval){
+clearInterval(typingInterval);
+}
+
+element.innerHTML="";
+let i=0;
+
+typingInterval=setInterval(()=>{
+if(i<text.length){
+element.innerHTML+=text.charAt(i);
+i++;
+}else{
+clearInterval(typingInterval);
+}
+},50);
+}
+
+/* Falling Animation */
+function createFall(){
+const el=document.createElement("div");
+el.classList.add("fall");
+
+const symbols=["💗","💙","✨","•"];
+el.innerText=symbols[Math.floor(Math.random()*symbols.length)];
+
+el.style.left=Math.random()*100+"vw";
+el.style.fontSize=(12+Math.random()*20)+"px";
+el.style.animationDuration=(8+Math.random()*6)+"s";
+
+document.body.appendChild(el);
+
+setTimeout(()=>el.remove(),15000);
+}
+
+setInterval(createFall,700);
+
+/* Custom Cursor */
+const cursor=document.getElementById("cursor");
+document.addEventListener("mousemove",e=>{
+cursor.style.left=e.clientX+"px";
+cursor.style.top=e.clientY+"px";
+});
+
+/* Click Wave Effect */
+document.addEventListener("click",()=>{
+document.body.classList.add("wave");
+setTimeout(()=>document.body.classList.remove("wave"),400);
+});
+
+/* Secret */
+function openSecret(){
+document.getElementById("secretPage").style.display="flex";
+}
+function closeSecret(){
+document.getElementById("secretPage").style.display="none";
+}
+</script>
+
+</body>
+</html>
